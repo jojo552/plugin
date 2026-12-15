@@ -95,7 +95,7 @@ npm run test:e2e:local-server
 
 如果需要观察页面，设置 `BSB_E2E_HEADED=1`。如果需要检查另一份构建，设置 `BSB_E2E_EXTENSION_PATH`，默认目录是 `dist/`。
 
-如果需要使用指定的 Chromium 可执行文件，设置 `BSB_E2E_EXECUTABLE_PATH`。检查旧版浏览器时，同时设置 `BSB_E2E_HEADED=1`。Chromium 构建声明的最低版本见 [manifest/chrome-manifest-extra.json](../manifest/chrome-manifest-extra.json)。
+如果需要使用指定的 Chromium 可执行文件，设置 `BSB_E2E_EXECUTABLE_PATH`。如需使用本机 Microsoft Edge 运行测试，可设置 `BSB_E2E_CHANNEL=msedge`，或直接执行 `npm run test:e2e:edge`。检查旧版浏览器时，同时设置 `BSB_E2E_HEADED=1`。Chromium 构建声明的最低版本见 [manifest/chrome-manifest-extra.json](../manifest/chrome-manifest-extra.json)。
 
 真实视频冒烟入口可通过 `BSB_E2E_REAL_VIDEO_URL` 指定视频。固定场景用例保留自己的视频和片段快照。
 

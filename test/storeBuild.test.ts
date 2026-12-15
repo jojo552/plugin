@@ -8,6 +8,8 @@ import ExtensionUpdate from "../src/components/ExtensionUpdate";
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const BuildManifest = require("../webpack/webpack.manifest");
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const { shouldCopyPublicFile, transformPublicFile } = require("../webpack/localeCopy");
 
 jest.mock("../src/config", () => ({
     __esModule: true,
@@ -52,7 +54,9 @@ function readGeneratedManifest(options: { browser: string; store?: boolean }) {
         permissions: string[];
         optional_permissions?: string[];
         host_permissions?: string[];
-        action?: { default_title?: string };
+        manifest_version?: number;
+        minimum_chrome_version?: string;
+        action?: { default_title?: string; theme_icons?: unknown };
         browser_action?: { default_title?: string };
         browser_specific_settings?: {
             gecko?: {
@@ -81,6 +85,54 @@ test("store manifest matches sideload permissions on Chrome", () => {
     expect(store.optional_permissions).toContain("webNavigation");
     expect(store.host_permissions).toEqual(["https://*.bilibili.com/*"]);
     expect(store.action?.default_title).toBe("__MSG_fullName__");
+    expect(store.action?.theme_icons).toBeUndefined();
+});
+
+test("Edge manifest matches MV3 Chromium requirements without Firefox-only theme_icons", () => {
+    const sideload = readGeneratedManifest({ browser: "edge", store: false });
+    const store = readGeneratedManifest({ browser: "edge", store: true });
+    expect(store).toEqual(sideload);
+    expect(store.manifest_version).toBe(3);
+    expect(store.minimum_chrome_version).toBe("102");
+    expect(store.permissions).toEqual(["storage", "alarms", "scripting"]);
+    expect(store.optional_permissions).toContain("webNavigation");
+    expect(store.host_permissions).toEqual(["https://*.bilibili.com/*"]);
+    expect(store.action?.default_title).toBe("__MSG_fullName__");
+    expect(store.action?.theme_icons).toBeUndefined();
+});
+
+test("Edge locale copy supports zh_TW and Windows paths while excluding stray locale files", async () => {
+    const validLocaleJson = Buffer.from(
+        JSON.stringify({
+            fullName: { message: "BiliFlashDrop" },
+            Description: { message: "First sentence. Second sentence that should be trimmed for Edge." },
+        })
+    );
+    const readFile = jest.fn(async () => validLocaleJson);
+
+    expect(await shouldCopyPublicFile("C:\\repo\\public\\_locales\\zh_TW\\messages.json", "edge", readFile)).toBe(true);
+    expect(await shouldCopyPublicFile("/repo/public/_locales/zh_CN/messages.json", "edge", readFile)).toBe(true);
+    expect(await shouldCopyPublicFile("C:\\repo\\public\\_locales\\en\\messages.json", "edge", readFile)).toBe(true);
+    expect(await shouldCopyPublicFile("C:\\repo\\public\\_locales\\en\\en.messages.json", "edge", readFile)).toBe(false);
+    expect(await shouldCopyPublicFile("/repo/public/_locales/xx_XX/messages.json", "edge", readFile)).toBe(false);
+    expect(await shouldCopyPublicFile("C:\\repo\\public\\popup.html", "edge", readFile)).toBe(true);
+
+    const transformed = JSON.parse(
+        transformPublicFile(validLocaleJson, "C:\\repo\\public\\_locales\\en\\messages.json", "edge").toString("utf8")
+    ) as { Description: { message: string } };
+    expect(transformed.Description.message).toBe("First sentence");
+
+    const longDesc = Buffer.from(
+        JSON.stringify({
+            fullName: { message: "BiliFlashDrop" },
+            Description: { message: "A".repeat(150) },
+        })
+    );
+    const truncated = JSON.parse(
+        transformPublicFile(longDesc, "/repo/public/_locales/zh_TW/messages.json", "edge").toString("utf8")
+    ) as { Description: { message: string } };
+    expect(truncated.Description.message.length).toBe(132);
+    expect(truncated.Description.message.endsWith("...")).toBe(true);
 });
 
 test("Firefox store manifest matches sideload permissions and uses the independent Gecko add-on ID", () => {

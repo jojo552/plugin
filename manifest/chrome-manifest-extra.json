@@ -46,44 +46,7 @@
       "32": "icons/IconSponsorBlocker32px.png",
       "64": "icons/IconSponsorBlocker64px.png",
       "128": "icons/IconSponsorBlocker128px.png"
-    },
-    "theme_icons": [
-      {
-        "light": "icons/IconSponsorBlocker16px.png",
-        "dark": "icons/IconSponsorBlocker16px.png",
-        "size": 16
-      },
-      {
-        "light": "icons/IconSponsorBlocker32px.png",
-        "dark": "icons/IconSponsorBlocker32px.png",
-        "size": 32
-      },
-      {
-        "light": "icons/IconSponsorBlocker64px.png",
-        "dark": "icons/IconSponsorBlocker64px.png",
-        "size": 64
-      },
-      {
-        "light": "icons/IconSponsorBlocker128px.png",
-        "dark": "icons/IconSponsorBlocker128px.png",
-        "size": 128
-      },
-      {
-        "light": "icons/IconSponsorBlocker256px.png",
-        "dark": "icons/IconSponsorBlocker256px.png",
-        "size": 256
-      },
-      {
-        "light": "icons/IconSponsorBlocker512px.png",
-        "dark": "icons/IconSponsorBlocker512px.png",
-        "size": 512
-      },
-      {
-        "light": "icons/IconSponsorBlocker1024px.png",
-        "dark": "icons/IconSponsorBlocker1024px.png",
-        "size": 1024
-      }
-    ]
+    }
   },
   "web_accessible_resources": [
     {

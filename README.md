@@ -62,17 +62,29 @@
 | 浏览器 | 支持版本 | 安装方式 |
 | --- | --- | --- |
 | **Chrome / Chromium 系** | 102+ | 前往 [Chrome Web Store](https://chromewebstore.google.com/detail/bpheenkkpfbnibpaigfbpgpdgegicnlk) |
-| **Microsoft Edge** | 102+ | 前往 [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/cijfppphclkccmodoeibogbfdmheojae) |
+| **Microsoft Edge** | 102+ | 推荐前往 [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/cijfppphclkccmodoeibogbfdmheojae) 安装；或按下方手动加载步骤安装 `EdgeExtension.zip` |
 | **Firefox** | 桌面端 140+ / Android 142+ | 前往 [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/biliflashdrop/)，或从 [GitHub Release](https://github.com/BilibiliSponsorBlock/plugin/releases/latest) 下载经 Mozilla 签名的 `FirefoxExtension.xpi` 直接安装 |
 | **Safari（实验性）** | macOS | 从 [GitHub Release](https://github.com/BilibiliSponsorBlock/plugin/releases/latest) 下载 `Safari-macOS-universal.dmg` |
 
 <details>
-<summary><strong>Chrome / Edge 手动安装（.crx）步骤</strong></summary>
+<summary><strong>Chrome 手动安装（.crx）步骤</strong></summary>
 
 1. 从 [GitHub Release](https://github.com/BilibiliSponsorBlock/plugin/releases/latest) 下载 `ChromeExtension.crx`。
-2. 打开浏览器扩展管理页面（`chrome://extensions/` 或 `edge://extensions/`）。
+2. 打开浏览器扩展管理页面（`chrome://extensions/`）。
 3. 开启右上角的 **开发者模式**。
 4. 将下载好的 `.crx` 文件直接拖入扩展管理页面完成安装。
+
+</details>
+
+<details>
+<summary><strong>Microsoft Edge 手动安装（解压加载，解决 CRX_REQUIRED_PROOF_MISSING）</strong></summary>
+
+Microsoft Edge 会拦截未携带官方商店发布者签名的 `.crx` 安装包并提示 `包无效:“CRX_REQUIRED_PROOF_MISSING”`，因此 Edge 手动安装请使用解压目录：
+
+1. 从 [GitHub Release](https://github.com/BilibiliSponsorBlock/plugin/releases/latest) 下载 `EdgeExtension.zip` 并解压到一个固定目录（或本地源码执行 `npm run build:edge` 生成 `dist/` 目录）。
+2. 打开 Edge 扩展管理页面（`edge://extensions/`）。
+3. 开启左侧（或右上角）的 **开发人员模式**。
+4. 点击 **加载解压缩的扩展**，选择解压后的目录（目录内包含 `manifest.json`）即可完成安装。
 
 </details>
 

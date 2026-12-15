@@ -24,7 +24,7 @@ type ContentMessageResult<TResponse> = {
 
 function assertExtensionBuildExists(): void {
     if (!fs.existsSync(path.join(extensionPath, "manifest.json"))) {
-        throw new Error("Extension build not found. Run `npm run build:dev` before Playwright tests.");
+        throw new Error("Extension build not found. Run `npm run build:dev` or `npm run build:dev:edge` before Playwright tests.");
     }
 }
 
@@ -60,10 +60,11 @@ export const test = base.extend<ExtensionFixtures>({
             launchArgs.push("--no-proxy-server");
         }
 
+        const browserChannel = process.env.BSB_E2E_CHANNEL?.trim() || "chromium";
         const context = await chromium.launchPersistentContext(userDataDir, {
             ...(process.env.BSB_E2E_EXECUTABLE_PATH
                 ? { executablePath: process.env.BSB_E2E_EXECUTABLE_PATH }
-                : { channel: "chromium" }),
+                : { channel: browserChannel }),
             headless: process.env.BSB_E2E_HEADED !== "1" && !process.env.PWDEBUG,
             locale: "zh-CN",
             args: launchArgs,
