@@ -59,7 +59,7 @@ jobs:
         run: |
           mkdir -p builds release-assets
 
-          # Chrome / Edge (Edge Chromium supports installing the same MV3 CRX package)
+          # Chrome (CRX3 signed with repo key)
           if [[ -z "${CHROME_CRX_PRIVATE_KEY:-}" ]]; then
             echo "::error::CHROME_CRX_PRIVATE_KEY is required to sign ChromeExtension.crx"
             exit 1
@@ -75,6 +75,18 @@ jobs:
           node scripts/pack-crx3.mjs \
             --input builds/chrome-extension.zip \
             --output release-assets/ChromeExtension.crx
+
+          # Edge (ZIP for manual unpacked loading via edge://extensions, avoiding CRX_REQUIRED_PROOF_MISSING)
+          npm run clean
+          npm run build:edge
+          test -s dist/manifest.json
+          test -s dist/_locales/zh_TW/messages.json
+          npx --no-install web-ext build \
+            --source-dir dist \
+            --artifacts-dir builds \
+            --filename edge-extension.zip \
+            --overwrite-dest
+          cp builds/edge-extension.zip release-assets/EdgeExtension.zip
 
           # Firefox ships only the AMO-signed FirefoxExtension.xpi, attached by
           # "Publish extension stores" (or "Attach Firefox XPI") after approval.

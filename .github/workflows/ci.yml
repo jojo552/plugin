@@ -56,6 +56,18 @@ jobs:
             echo "::notice::CHROME_CRX_PRIVATE_KEY unavailable (e.g. fork PR); skipping ChromeExtension.crx signing"
           fi
 
+          # Edge (unpacked ZIP for sideloading via edge://extensions without CRX_REQUIRED_PROOF_MISSING)
+          npm run clean
+          npm run build:edge
+          test -s dist/manifest.json
+          test -s dist/_locales/zh_TW/messages.json
+          npx --no-install web-ext build \
+            --source-dir dist \
+            --artifacts-dir builds \
+            --filename edge-extension.zip \
+            --overwrite-dest
+          cp builds/edge-extension.zip release-assets/EdgeExtension.zip
+
           # Firefox (unsigned ZIP; signed XPI comes from AMO at store publish time)
           npm run clean
           npm run build:firefox
@@ -73,6 +85,12 @@ jobs:
         with:
           name: ChromeExtension.crx
           path: release-assets/ChromeExtension.crx
+
+      - name: Upload Edge ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: EdgeExtension.zip
+          path: release-assets/EdgeExtension.zip
 
       - name: Upload Firefox ZIP artifact
         uses: actions/upload-artifact@v4
